@@ -52,6 +52,9 @@ enum Errno {
   ETIMEOUT = 10027;
   EDELETED = 10028;
   ESERVICE_STOPPED = 10029;
+  // mds_raft: the client session of the request is unknown or expired; register again.
+  ESESSION_EXPIRED = 10030;
+  ENOT_DIR = 10031;
 
   // cache error
   ECACHE_FULL = 12000;

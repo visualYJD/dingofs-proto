@@ -333,6 +333,13 @@ message RequestInfo {
   string span_id = 4;
 
   uint32 retry_times = 5;
+
+  // mds_raft idempotency key: the session the client registered with the
+  // zone, a per-client sequence that a retry repeats unchanged, and the
+  // smallest sequence the client still waits for a reply to.
+  uint64 client_session_id = 6;
+  uint64 client_seq = 7;
+  uint64 min_unacked_seq = 8;
 }
 
 message TimeInfo {
@@ -366,6 +373,8 @@ message ResponseInfo {
   CacheInfo cache = 2;
   repeated TxnInfo txns = 3;
   Location redirect_location = 4;
+  // With ENOT_SERVE: the mds_id of the leader this node knows of, 0 if none.
+  int64 redirect_mds_id = 5;
 }
 
 message Context {
@@ -390,6 +399,24 @@ message Context {
   // "not populated" — callers that require strict root auth should only
   // rely on this after the field is explicitly set by the client.
   uint32 uid = 12;
+}
+
+// mds_raft. context.client_id is the client to register.
+message RegisterClientRequest {
+  RequestInfo info = 1;
+  Context context = 2;
+
+  uint32 fs_id = 10;
+  uint32 zone = 11;
+  // Set by a hot-upgraded process: drop the old session and open a new one.
+  bool renew = 12;
+}
+
+message RegisterClientResponse {
+  ResponseInfo info = 1;
+  dingofs.pb.error.Error error = 2;
+
+  uint64 client_session_id = 10;
 }
 
 message EchoRequest {
@@ -1889,6 +1916,9 @@ message DeleteMemberResponse {
 
 service MDSService {
   rpc Echo(EchoRequest) returns (EchoResponse);
+
+  // mds_raft: register a client session with one zone before writing to it.
+  rpc RegisterClient(RegisterClientRequest) returns (RegisterClientResponse);
 
   // mds
   rpc Heartbeat(HeartbeatRequest) returns (HeartbeatResponse);
