@@ -100,6 +100,8 @@ enum FsStatus {
 enum PartitionType {
   MONOLITHIC_PARTITION = 0;
   PARENT_ID_HASH_PARTITION = 1;
+  // in-memory raft MDS: the zone number is encoded in the ino
+  ZONE_PARTITION = 2;
 }
 
 enum FileType {
@@ -159,6 +161,18 @@ message HashPartition {
   uint32 expect_mds_num = 5;
 }
 
+message ZonePartition {
+  message Zone {
+    uint32 zone_no = 1;
+    uint64 group_id = 2;
+    repeated int64 replica_mds_ids = 3;
+    // a hint that may be stale; 0 means unknown
+    int64 leader_mds_id = 4;
+  }
+
+  repeated Zone zones = 1;
+}
+
 message PartitionPolicy {
   PartitionType type = 1;
   uint64 epoch = 2;
@@ -166,6 +180,7 @@ message PartitionPolicy {
   oneof partition {
     MonoPartition mono = 10;
     HashPartition parent_hash = 11;
+    ZonePartition zone = 12;
   }
 }
 
