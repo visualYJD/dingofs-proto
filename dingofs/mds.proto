@@ -461,6 +461,9 @@ message HeartbeatRequest {
 
     // for refresh file session expire time
     repeated FileSession file_sessions = 3;
+
+    // mds_raft: target zone for per-zone client session keepalive (default 0).
+    uint32 zone_no = 4;
   }
 
   RequestInfo info = 1;
