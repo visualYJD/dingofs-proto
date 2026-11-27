@@ -55,6 +55,10 @@ enum Errno {
   // mds_raft: the client session of the request is unknown or expired; register again.
   ESESSION_EXPIRED = 10030;
   ENOT_DIR = 10031;
+  // mds_raft multi-partition: inode moved to another zone (see ResponseInfo.redirect_zone_no).
+  EMOVED = 10032;
+  // mds_raft multi-partition: object locked by a cross-zone txn or frozen for migration; retry.
+  EBUSY_RETRY = 10033;
 
   // cache error
   ECACHE_FULL = 12000;

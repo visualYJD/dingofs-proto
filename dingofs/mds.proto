@@ -390,6 +390,10 @@ message ResponseInfo {
   Location redirect_location = 4;
   // With ENOT_SERVE: the mds_id of the leader this node knows of, 0 if none.
   int64 redirect_mds_id = 5;
+  // With EMOVED or cross-zone Lookup: target zone holding the inode.
+  uint32 redirect_zone_no = 6;
+  // With cross-zone Lookup: inode carries only ino/type; client fetches attr from redirect_zone_no.
+  bool need_fetch_attr = 7;
 }
 
 message Context {
@@ -414,6 +418,10 @@ message Context {
   // "not populated" — callers that require strict root auth should only
   // rely on this after the field is explicitly set by the client.
   uint32 uid = 12;
+
+  // mds_raft multi-partition: explicit target zone when routing a migrated inode.
+  bool has_target_zone = 13;
+  uint32 target_zone_no = 14;
 }
 
 // mds_raft. context.client_id is the client to register.
@@ -1106,6 +1114,10 @@ message ReadDirResponse {
     string name = 1;
     uint64 ino = 2;
     Inode inode = 3;
+    // mds_raft multi-partition: hint of child's current zone when need_fetch_attr is true.
+    uint32 zone_no = 4;
+    bool need_fetch_attr = 5;
+    FileType type = 6;
   }
 
   uint64 count = 9;
